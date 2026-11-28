@@ -11,7 +11,7 @@ The revised analyses use 508 questionnaires and adjust for age and sex. Family s
 
 ## Multiple testing
 
-The revision uses the Benjamini–Hochberg (BH) procedure at a 5% false discovery rate within each family of related outcome tests. The three sex comparisons, six ANCOVAs, seven main path tests, and seven interaction tests form separate families. The four-profile analysis includes nine relative indirect contrasts and nine high-minus-low contrasts, adjusted separately. Each model and bullying-profile solution is adjusted separately. Intervals are pointwise. The BLRT p values in S1–S3 are unadjusted model-selection diagnostics.
+The revision uses the Benjamini–Hochberg (BH) procedure at a 5% false discovery rate within each family of related outcome tests. The three sex comparisons, six ANCOVAs, seven main path tests, and seven interaction tests form separate families. The four-profile analysis includes nine relative indirect contrasts and nine high-minus-low contrasts, adjusted separately. Each model and bullying-profile solution is adjusted separately. Intervals are pointwise. The BLRT p values in S1–S3 are unadjusted model-selection diagnostics. The [profile-analysis script](code/STEP3_latent_profile_analysis.R) refits each comparison using the three simulated item scores and 999 valid parametric bootstrap samples (seed 2026). A dash indicates no smaller model or no increase in the fitted log likelihood. Class proportions include classes with zero most-likely assignments.
 
 The [aggregate test results](output/BH_results.csv) give each raw and adjusted p value, test family, and corresponding table row. To reproduce them from the published [aggregate inputs](code/revision/BH_inputs.csv), run the following command from the repository root.
 
@@ -66,7 +66,7 @@ Access to the raw data (emotion-sonar records, physical-fitness tests, and psych
 
 ## Original analysis scripts
 
-The STEP1–STEP5 scripts directly under `code/` and the STEP4/STEP5 CSV files directly under `output/` document the earlier analysis. The revised model and figure entry points are listed above.
+The STEP1–STEP5 scripts directly under `code/` document the original analysis workflow. STEP3 includes the corrected fit diagnostics for Tables S1–S3. The STEP4/STEP5 CSV files directly under `output/` contain earlier results. The revised model and figure entry points are listed above.
 
 1. **STEP1_data_integration.R**: integrates the emotion-sonar, physical-fitness, Baoshan psychological assessment, and main psychological assessment data, and performs data cleaning (requires the restricted raw data);
 

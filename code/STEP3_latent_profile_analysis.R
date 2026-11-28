@@ -5,85 +5,69 @@ library(dplyr)
 library(openxlsx)
 load("output/cleaned_data.RData")
 
-# ============================================================
-# BLRT函数（Bootstrap Likelihood Ratio Test）
-# ============================================================
-bootstrap_LRT <- function(data, G0, G1, modelName = "EEI", nboot = 100) {
-  null_mod <- Mclust(data, G = G0, modelNames = modelName)
-  alt_mod  <- Mclust(data, G = G1, modelNames = modelName)
-  LRT_obs <- -2 * (null_mod$loglik - alt_mod$loglik)
-  
-  LRT_boot <- numeric(nboot)
-  for (i in 1:nboot) {
-    boot_data <- sim(NULL, modelName = modelName,
-                     parameters = null_mod$parameters, n = nrow(data))
-    null_boot <- Mclust(boot_data, G = G0, modelNames = modelName, verbose = FALSE)
-    alt_boot  <- Mclust(boot_data, G = G1, modelNames = modelName, verbose = FALSE)
-    if (is.null(alt_boot$loglik) || is.null(null_boot$loglik) ||
-        alt_boot$G < G1 || null_boot$G < G0) {
-      LRT_boot[i] <- 0
-    } else {
-      lrt_val <- -2 * (null_boot$loglik - alt_boot$loglik)
-      if (is.na(lrt_val) || lrt_val < 0) {
-        LRT_boot[i] <- 0
-      } else {
-        LRT_boot[i] <- lrt_val
-      }
+# Bootstrap likelihood-ratio tests for successive Gaussian profile solutions.
+# The fitted profiles use equal diagonal covariance matrices (mclust EEI).
+profile_blrt <- function(fits, x, nboot = 999L, seed = 2026L) {
+  x <- as.matrix(x)
+  stopifnot(nboot >= 1L, all(is.finite(x)), length(fits) >= 2L)
+  set.seed(seed)
+  refit <- function(indicators, g) {
+    model <- suppressWarnings(mclust::Mclust(indicators, G = g, modelNames = "EEI",
+                                             verbose = FALSE))
+    if (is.null(model) || !identical(as.integer(model$G), as.integer(g)) ||
+        length(model$loglik) != 1L || !is.finite(model$loglik)) return(NA_real_)
+    model$loglik
+  }
+  ans <- data.frame(classes = seq_along(fits), statistic = NA_real_,
+                    valid = NA_integer_, exceeds = NA_integer_, p = NA_real_)
+  for (k in 2:length(fits)) {
+    null <- fits[[k - 1L]]$model
+    alt <- fits[[k]]$model
+    stopifnot(null$G == k - 1L, alt$G == k)
+    observed <- 2 * (alt$loglik - null$loglik)
+    ans$statistic[k] <- observed
+    if (observed <= 0) next
+    valid <- exceeds <- attempts <- 0L
+    while (valid < nboot) {
+      attempts <- attempts + 1L
+      if (attempts > 20L * nboot)
+        stop("Too few estimable bootstrap fits for ", k - 1L, " versus ", k, " classes.")
+      draw <- mclust::sim(null$modelName, null$parameters, n = nrow(x))
+      stopifnot(ncol(draw) == ncol(x) + 1L, identical(colnames(draw)[1L], "group"))
+      indicators <- draw[, -1L, drop = FALSE]
+      ll0 <- refit(indicators, k - 1L)
+      ll1 <- refit(indicators, k)
+      if (!all(is.finite(c(ll0, ll1)))) next
+      valid <- valid + 1L
+      exceeds <- exceeds + as.integer(max(0, 2 * (ll1 - ll0)) >= observed)
     }
+    ans[k, c("valid", "exceeds", "p")] <- list(valid, exceeds, (exceeds + 1) / (valid + 1))
   }
-  p_value <- mean(LRT_boot >= LRT_obs)
-  return(p_value)
+  ans
 }
 
-# 计算BLRT p值（G=2vs1, 3vs2, 4vs3, 5vs4, 6vs5）
-compute_BLRT_all <- function(data, maxG = 5, modelName = "EEI", nboot = 100) {
-  blrt_p <- rep(NA, maxG)  # G=1时无BLRT
-  for (k in 2:maxG) {
-    cat("  BLRT: G=", k-1, " vs G=", k, "... ")
-    blrt_p[k] <- bootstrap_LRT(data, G0 = k-1, G1 = k,
-                                modelName = modelName, nboot = nboot)
-    cat("p = ", format(blrt_p[k], digits = 4), "\n")
-  }
-  return(blrt_p)
-}
 
-# 构建fit table（英文名，所有数字保留两位小数）
-build_fit_table <- function(cluster_obj, data, maxG = 5, modelName = "EEI",
-                            nboot = 100, label = "") {
+build_fit_table <- function(cluster_obj, data, label = "") {
   fit_raw <- get_fit(cluster_obj)
-  
-  # BLRT
   cat("Computing BLRT for", label, "...\n")
-  blrt_p <- compute_BLRT_all(data, maxG = maxG, modelName = modelName, nboot = nboot)
-  
-  # 类别比例（保留两位小数，用 ": " 分隔）
-  prop_list <- lapply(1:maxG, function(k) {
-    model_name <- paste0("model_1_class_", k)
-    if (!model_name %in% names(cluster_obj)) return(NA)
-    classifications <- cluster_obj[[model_name]]$model$classification
-    class_counts <- table(classifications)
-    class_props <- class_counts / sum(class_counts)
-    paste(sprintf("%.2f", class_props), collapse = ": ")
-  })
-  
-  fit_table <- data.frame(
-    Classes             = fit_raw$Classes,
-    AIC                 = round(fit_raw$AIC, 2),
-    BIC                 = round(fit_raw$BIC, 2),
-    aBIC                = round(fit_raw$SABIC, 2),
-    Entropy             = round(fit_raw$Entropy, 2),
-    BLRT_p              = round(blrt_p[fit_raw$Classes], 2),
-    Potential_Class_Proportion = unlist(prop_list),
-    stringsAsFactors    = FALSE
+  blrt <- profile_blrt(cluster_obj, data)
+  stopifnot(identical(as.integer(fit_raw$Classes), blrt$classes))
+  proportions <- vapply(fit_raw$Classes, function(k) {
+    assigned <- cluster_obj[[k]]$model$classification
+    counts <- tabulate(assigned, nbins = k)
+    stopifnot(sum(counts) == nrow(data))
+    paste(sprintf("%.2f", counts / sum(counts)), collapse = ": ")
+  }, character(1))
+  data.frame(
+    Classes = fit_raw$Classes,
+    AIC = round(fit_raw$AIC, 2),
+    BIC = round(fit_raw$BIC, 2),
+    aBIC = round(fit_raw$SABIC, 2),
+    Entropy = round(fit_raw$Entropy, 2),
+    "BLRT p" = blrt$p,
+    "Assigned class proportions" = proportions,
+    check.names = FALSE
   )
-  
-  # 英文列名
-  colnames(fit_table) <- c(
-    "Classes", "AIC", "BIC", "aBIC", "Entropy",
-    "BLRT(p)", "Potential Class Proportion"
-  )
-  
-  return(fit_table)
 }
 
 # 向xlsx写入单个带caption的sheet
@@ -116,13 +100,26 @@ write_lpa_sheet <- function(wb, sheet_name, df, caption) {
   addStyle(wb, sheet_name, header_style, rows = 2, cols = 1:n_col, gridExpand = TRUE)
   
   # 3) 数值列强制两位小数（Classes除外；Potential Class Proportion是字符串）
-  num_cols <- which(names(df) %in% c("AIC", "BIC", "aBIC", "Entropy", "BLRT(p)"))
+  num_cols <- which(names(df) %in% c("AIC", "BIC", "aBIC", "Entropy"))
   if (length(num_cols) > 0) {
     addStyle(wb, sheet_name, num_style,
              rows = 3:(2 + nrow(df)), cols = num_cols,
              gridExpand = TRUE, stack = TRUE)
   }
   
+  p_col <- match("BLRT p", names(df))
+  for (i in which(is.na(df[[p_col]]))) {
+    writeData(wb, sheet_name, "—", startRow = i + 2L, startCol = p_col, colNames = FALSE)
+  }
+  addStyle(wb, sheet_name, createStyle(numFmt = "0.000"), rows = 3:(2 + nrow(df)),
+           cols = p_col, gridExpand = TRUE, stack = TRUE)
+  note_row <- nrow(df) + 3L
+  mergeCells(wb, sheet_name, cols = seq_len(n_col), rows = note_row)
+  writeData(wb, sheet_name, "Note. BLRT p = (1 + exceedances)/1,000 from 999 valid bootstrap samples. A dash indicates no smaller model or no increase in log likelihood. Proportions follow the fitted class order and include classes with no assignments.", startRow = note_row, colNames = FALSE)
+  addStyle(wb, sheet_name, createStyle(textDecoration = "italic", wrapText = TRUE,
+           valign = "center"), rows = note_row, cols = seq_len(n_col), gridExpand = TRUE)
+  setRowHeights(wb, sheet_name, rows = note_row, heights = 45)
+  pageSetup(wb, sheet_name, orientation = "landscape", fitToWidth = 1, fitToHeight = 1)
   # 4) 设置列宽，避免 BLRT(p) 显示为 ###
   col_widths <- c(10, 11, 11, 11, 11, 11, 30)
   setColWidths(wb, sheet_name, cols = 1:n_col, widths = col_widths)
@@ -137,7 +134,7 @@ school_cluster <- estimate_profiles(school_select, 1:5)
 
 school_fit_table <- build_fit_table(
   school_cluster, as.matrix(school_select),
-  maxG = 5, modelName = "EEI", nboot = 100, label = "School Weariness"
+  label = "School Weariness"
 )
 
 cla_schoolresult <- school_cluster$model_1_class_4$dff
@@ -174,7 +171,7 @@ internet_cluster <- estimate_profiles(internet_select, 1:5)
 
 internet_fit_table <- build_fit_table(
   internet_cluster, as.matrix(internet_select),
-  maxG = 5, modelName = "EEI", nboot = 100, label = "Internet Dependency"
+  label = "Internet Dependency"
 )
 
 cla_internetresult <- internet_cluster$model_1_class_4$dff
@@ -214,7 +211,7 @@ injury_cluster <- estimate_profiles(injury_select, 1:5)
 
 injury_fit_table <- build_fit_table(
   injury_cluster, as.matrix(injury_select),
-  maxG = 5, modelName = "EEI", nboot = 100, label = "Bullying Victimization"
+  label = "Bullying Victimization"
 )
 
 cla_injuryresult <- injury_cluster$model_1_class_4$dff
@@ -253,7 +250,7 @@ write_lpa_sheet(
 )
 write_lpa_sheet(
   wb, "Table S2", internet_fit_table,
-  "Table S2. Classification Indicator Table for Internet Dependency"
+  "Table S2. Classification Indicator Table for Internet-Related Impairment"
 )
 write_lpa_sheet(
   wb, "Table S3", injury_fit_table,
