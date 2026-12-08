@@ -1,8 +1,8 @@
 # School-Detectable Risk Profiles and Adolescent Self-Harm: The Role of Suicidal Ideation and Family Support
 
-The revised analyses use 508 questionnaires and adjust for age and sex. Family support is the mean of items 4 (sharing happy events with family) and 36 (seeking family help when facing difficulties). The main model uses four bullying profiles and the sensitivity analysis uses three.
+This repository contains the analysis code, figures, and supplementary tables for the study of 508 adolescents in Shanghai, China. The models adjust for age and sex. Family support is the mean of items 4 (sharing happy events with family) and 36 (seeking family help when facing difficulties). The main model uses four bullying profiles and the sensitivity analysis uses three.
 
-## Revised figures and supplementary tables
+## Figures and supplementary tables
 
 - [Figure 1](output/Figure/Figure1_combined.pdf) shows profile means and outcomes adjusted for age and sex.
 - [Figure 2](output/Figure/Figure_2.pdf) shows the fitted pathways, tests, and conditional indirect contrasts.
@@ -11,7 +11,7 @@ The revised analyses use 508 questionnaires and adjust for age and sex. Family s
 
 ## Multiple testing
 
-The revision uses the Benjamini–Hochberg (BH) procedure at a 5% false discovery rate within each family of related outcome tests. The three sex comparisons, six ANCOVAs, seven main path tests, and seven interaction tests form separate families. The four-profile analysis includes nine relative indirect contrasts and nine high-minus-low contrasts, adjusted separately. Each model and bullying-profile solution is adjusted separately. Intervals are pointwise. The BLRT p values in S1–S3 are unadjusted model-selection diagnostics. The [profile-analysis script](code/STEP3_latent_profile_analysis.R) refits each comparison using the three simulated item scores and 999 valid parametric bootstrap samples (seed 2026). A dash indicates no smaller model or no increase in the fitted log likelihood. Class proportions include classes with zero most-likely assignments.
+The Benjamini–Hochberg (BH) procedure controls the false discovery rate at 5% within each family of related outcome tests. The three sex comparisons, six ANCOVAs, seven main path tests, and seven interaction tests form separate families. The four-profile analysis includes nine relative indirect contrasts and nine high-minus-low contrasts, adjusted separately. Each model and bullying-profile solution is adjusted separately. Intervals are pointwise. The BLRT p values in S1–S3 are unadjusted model-selection diagnostics. The [profile-analysis script](code/STEP3_latent_profile_analysis.R) refits each comparison using the three simulated item scores and 999 valid parametric bootstrap samples (seed 2026). A dash indicates no smaller model or no increase in the fitted log likelihood. Class proportions include classes with zero most-likely assignments.
 
 The [aggregate test results](output/BH_results.csv) give each raw and adjusted p value, test family, and corresponding table row. To reproduce them from the published [aggregate inputs](code/revision/BH_inputs.csv), run the following command from the repository root.
 
@@ -64,16 +64,16 @@ This command automatically installs all packages and the exact versions recorded
 
 Access to the raw data (emotion-sonar records, physical-fitness tests, and psychological assessments) and participant-level analysis files requires permission from the data rights holder and applicable ethics and data-governance approvals. The public figures and BH results can be reproduced using the aggregate files supplied here.
 
-## Original analysis scripts
+## Data preparation and analysis scripts
 
-The STEP1–STEP5 scripts directly under `code/` document the original analysis workflow. STEP3 includes the corrected fit diagnostics for Tables S1–S3. The STEP4/STEP5 CSV files directly under `output/` contain earlier results. The revised model and figure entry points are listed above.
+The STEP1–STEP3 scripts in `code/` prepare the data and estimate the latent profiles. STEP3 produces the model-fit diagnostics for Tables S1–S3. The standalone STEP4 and STEP5 scripts and their CSV outputs use a different model specification. To reproduce the models reported in the article, use `run_models.R` as shown above.
 
 1. **STEP1_data_integration.R**: integrates the emotion-sonar, physical-fitness, Baoshan psychological assessment, and main psychological assessment data, and performs data cleaning (requires the restricted raw data);
 
-2. **STEP2_demographic_differences.R**: examines demographic differences in suicidal thoughts/preparation and self-harm, corresponding to Section 2.1 of the manuscript;
+2. **STEP2_demographic_differences.R**: examines demographic differences in suicidal thoughts/preparation and self-harm;
 
-3. **STEP3_latent_profile_analysis.R**: estimates the latent profile models, corresponding to Sections 2.2–2.4 of the manuscript;
+3. **STEP3_latent_profile_analysis.R**: estimates the latent profile models;
 
-4. **STEP4_mediation_model.R**: the mediation model without moderation, corresponding to the first regression step of Section 2.5 (reads `output/LPA_analysis_data.RData`);
+4. **STEP4_mediation_model.R**: the mediation model without moderation (reads `output/LPA_analysis_data.RData`);
 
-5. **STEP5_moderated_mediation_model.R**: the original two-stage moderated mediation model (reads `output/LPA_analysis_data.RData`).
+5. **STEP5_moderated_mediation_model.R**: the two-stage moderated mediation model (reads `output/LPA_analysis_data.RData`).
