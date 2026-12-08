@@ -13,27 +13,27 @@ This repository contains the analysis code, figures, and supplementary tables fo
 
 The Benjamini–Hochberg (BH) procedure controls the false discovery rate at 5% within each family of related outcome tests. The three sex comparisons, six ANCOVAs, seven main path tests, and seven interaction tests form separate families. The four-profile analysis includes nine relative indirect contrasts and nine high-minus-low contrasts, adjusted separately. Each model and bullying-profile solution is adjusted separately. Intervals are pointwise. The BLRT p values in S1–S3 are unadjusted model-selection diagnostics. The [profile-analysis script](code/STEP3_latent_profile_analysis.R) refits each comparison using the three simulated item scores and 999 valid parametric bootstrap samples (seed 2026). A dash indicates no smaller model or no increase in the fitted log likelihood. Class proportions include classes with zero most-likely assignments.
 
-The [aggregate test results](output/BH_results.csv) give each raw and adjusted p value, test family, and corresponding table row. To reproduce them from the published [aggregate inputs](code/revision/BH_inputs.csv), run the following command from the repository root.
+The [aggregate test results](output/BH_results.csv) give each raw and adjusted p value, test family, and corresponding table row. To reproduce them from the published [aggregate inputs](code/revision/BH_inputs.csv), open the [analysis scripts folder](code/revision) in a terminal and run
 
 ```sh
-Rscript --vanilla code/revision/apply_BH.R
+Rscript --vanilla apply_BH.R
 ```
 
 ## Reproducing the figures and models
 
-The [figure scripts](code/revision) use aggregate plot inputs supplied with the repository. From the repository root, run
+The figures use the aggregate plot inputs supplied with the repository. From the [analysis scripts folder](code/revision), run
 
 ```sh
-python code/revision/Figure1.py
-python code/revision/Figure2.py
+python Figure1.py
+python Figure2.py
 ```
 
 These commands require NumPy, pandas, Matplotlib, and Arial. Figure 2 also uses XeLaTeX with TikZ and the standalone class. Both scripts accept `--data` and `--output` to select a different aggregate input or output PDF.
 
-Researchers with authorized study files can reproduce the adjusted ANCOVAs and the four- and three-profile STEP4/STEP5 models using R. Supply the private study directory and a directory for the aggregate results.
+Researchers with authorized study files can reproduce the adjusted ANCOVAs and the four- and three-profile STEP4/STEP5 models using R. From the same folder, supply the private study directory and a directory for the aggregate results.
 
 ```sh
-Rscript --vanilla code/revision/run_models.R "/path/to/private-study" "/path/to/aggregate-results"
+Rscript --vanilla run_models.R "/path/to/private-study" "/path/to/aggregate-results"
 ```
 
 The private study directory supplies the five source files for STEP1 under `data/`, the four-profile LPA workspace under `github_upload/output/` or `output/`, and a three-profile workspace ending in `_3class.RData` under `敏感性分析/output/` or `output/`. The script writes `Figure1_values.json`, `Figure2_data.json`, `supplement_models.json`, and `BH_results.csv` to the requested output directory. It derives the raw p values from the fitted models and screening comparisons before applying BH. It uses student-clustered HC1 Wald tests and 10,000 student-level bootstrap draws (seed 2026) for pointwise bias-corrected intervals. Tables S4 and S5 report both solutions side by side.
