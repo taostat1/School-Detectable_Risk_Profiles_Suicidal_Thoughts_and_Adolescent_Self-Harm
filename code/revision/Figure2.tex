@@ -24,7 +24,8 @@
 \node[box] (BV)  at (-4,3)  {Bullying-victimization\\profiles ($X_1$)};
 \node[box] (AD)  at (-4,0)  {Academic-disengagement\\profiles ($X_2$)};
 \node[box] (IRI) at (-4,-3) {Internet-related-impairment\\profiles ($X_3$)};
-\node[box] (M)   at (2,0)   {Suicidal thoughts /\\preparation ($M$)};
+\node[box] (M)   at (2,0)   {\phantom{Suicidal ideation ($M$)}};
+\node[align=center,inner sep=0pt,font=\small\sffamily] at (M.center) {Suicidal thoughts/\\preparation ($M$)};
 \node[box] (Y)   at (7.5,0) {Self-harm ($Y$)};
 \node[box] (Z)   at (2,4)   {Family support ($Z$)};
 
@@ -79,7 +80,7 @@
 \toprule
 \textbf{Symbol} & \textbf{Path} &
 \begin{tabular}[c]{@{}l@{}}\textbf{Test / Est.}\\[-1pt]\textbf{[BC 95\% CI]}\end{tabular} &
-\textbf{BH $p$} & \textbf{Direction}\\
+\makebox[0pt][r]{\textbf{FDR-adjusted $p$}} & \textbf{Direction}\\
 \ResultTable
 \bottomrule
 \end{tabular*}

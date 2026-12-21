@@ -12,3 +12,7 @@ Thumbs.db
 # Restricted participant-level analysis inputs
 /output/figure_data.csv
 /output/LPA_analysis_data.RData
+/data/
+*.RData
+*.rds
+__pycache__/

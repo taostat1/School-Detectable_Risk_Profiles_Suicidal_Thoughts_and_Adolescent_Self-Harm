@@ -4,8 +4,7 @@ Figure 1: Combined 3×2 panel (B/W journal style)
     A = Academic disengagement, B = Internet dependency, C = Bullying victimization
   Right column (D, E, F): Outcome bar plots — age- and sex-adjusted means with clustered pointwise 95% CIs
     D = Academic disengagement, E = Internet dependency, F = Bullying victimization
-Run "python code/revision/Figure1.py" from the repository root.
-The aggregate inputs are produced by code/revision/run_models.R.
+Run python Figure1.py. The aggregate inputs can be regenerated with run_models.R.
 """
 
 import argparse
@@ -60,7 +59,7 @@ bullying_indicators = {
 }
 
 outcome_labels = {
-    "suicide": "Suicidal Thoughts/Preparation",
+    "suicide": "Suicidal Ideation",
     "harm":    "Self-Harm Behavior",
 }
 
@@ -152,8 +151,7 @@ def draw_outcome_bar(ax, profiles, domain, class_labels, means):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=source_dir / "Figure1_values.json")
-    parser.add_argument("--output", type=Path,
-                        default=source_dir.parents[1] / "output" / "Figure" / "Figure1_combined.pdf")
+    parser.add_argument("--output", type=Path, default=source_dir.parents[1] / "output" / "Figure" / "Figure1_combined.pdf")
     args = parser.parse_args()
     summary = json.loads(args.data.read_text(encoding="utf-8-sig"))
     profiles = pd.DataFrame(summary["profiles"])

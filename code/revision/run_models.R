@@ -59,10 +59,15 @@ indices <- replicate(B, unlist(blocks[sample.int(G,G,replace=TRUE)], use.names=F
                      simplify=FALSE)
 
 out <- list(n=N,draws=B,seed=2026,score_mean=mean(score),score_sd=sd(score))
-for (which in c("three_moderated","three_unmoderated","four_unmoderated","four_moderated")) {
+ref_inputs <- subset(bh_inputs, solution==4 & table %in% c("S4","S5"))
+ref_inputs$model_term <- gsub("sh1","sh3",gsub("s1","s3",ref_inputs$model_term,fixed=TRUE),fixed=TRUE)
+ref_inputs$test <- sub("AD C1, low disengagement","AD C3, school aversion/low exhaustion",ref_inputs$test,fixed=TRUE)
+for (which in c("three_moderated","three_unmoderated","four_unmoderated","four_moderated",
+                "ref1_unmoderated","ref1_moderated")) {
  k <- if(startsWith(which,"three")) 3L else 4L
  moderated <- endsWith(which, "_moderated")
- ds <- with_age(prepare_design(k,score),cbind(age=age_c))
+ alternate <- startsWith(which,"ref1")
+ ds <- with_age(prepare_design(k,score,alternate),cbind(age=age_c))
  if(moderated){
    labs <- c("a_intercept",ds$names_a,"c_intercept",ds$names_c)
    labs[labs=="s_sex"] <- "a_sex";labs[labs=="y_sex"] <- "c_sex"
@@ -104,6 +109,7 @@ for (which in c("three_moderated","three_unmoderated","four_unmoderated","four_m
  }
  if(moderated) for(id in ds$ids) extra[[paste0("delta_",id)]] <- extra[[paste0("ind_",id,"_high")]]-extra[[paste0("ind_",id,"_low")]]
  band <- summary_bands(cbind(raw,do.call(cbind,extra)))
+ if (!moderated) band$partially_standardized <- ifelse(grepl("^ind_",band$label), band$est/sd(y), NA_real_)
  a <- cluster_fit(ds$x,m);cc <- cluster_fit(ds$z,y)
  se <- c(sqrt(diag(a$V)),sqrt(diag(cc$V))); names(se)<-ds$labels
  p <- 2*pnorm(-abs(ob/se));names(p)<-ds$labels
@@ -127,7 +133,12 @@ for (which in c("three_moderated","three_unmoderated","four_unmoderated","four_m
                     setNames(band$p_bc, paste0("bootstrap:", band$label)),
                     setNames(wtab$p, paste("path", wtab$domain, wtab$path, sep=":")),
                     setNames(ij$p, paste0("joint:", ij$domain)))
- bh_inputs$p_raw[selected] <- probabilities[bh_inputs$model_term[selected]]
+ if (alternate) {
+   rows <- ref_inputs$table == tab
+   ref_inputs$p_raw[rows] <- probabilities[ref_inputs$model_term[rows]]
+ } else {
+   bh_inputs$p_raw[selected] <- probabilities[bh_inputs$model_term[selected]]
+ }
  out[[which]] <- list(bands=band,tests=wtab,indirect_joint=ij,
    R2_M=1-sum(lm.fit(ds$x,m)$residuals^2)/sum((m-mean(m))^2),
    R2_Y=1-sum(lm.fit(ds$z,y)$residuals^2)/sum((y-mean(y))^2))
@@ -136,6 +147,9 @@ for (which in c("three_moderated","three_unmoderated","four_unmoderated","four_m
 write_summary(out, "supplement_models.json")
 options(digits=17)
 write.csv(bh_results(bh_inputs), file.path(outdir, "BH_results.csv"), row.names=FALSE, na="", fileEncoding="UTF-8")
+
+# S6 uses the same adjustment families, with C1 as the academic reference.
+write.csv(bh_results(ref_inputs), file.path(outdir,"BH_reference_C1.csv"),row.names=FALSE,na="",fileEncoding="UTF-8")
 
 # Only the four-profile model supplies Figure 2. Export the plotted statistics.
 primary <- out$four_moderated
@@ -146,6 +160,13 @@ estimates <- setNames(lapply(seq_len(nrow(plotted)), function(i) {
   fields <- if (plotted$label[i] %in% c("b","b_z")) c("est","lo","hi") else "est"
   as.list(plotted[i, fields, drop=FALSE])
 }), plotted$label)
+# Form each domain sum within every resample before computing its interval.
+sums <- subset(primary$bands,grepl("^sum_ind_(school|internet|injury)_(low|mean|high)$",label))
+stopifnot(nrow(sums)==9L)
+for(i in seq_len(nrow(sums))) {
+  key <- sub("^sum_", "total_", sums$label[i])
+  estimates[[key]] <- as.list(sums[i,c("est","lo","hi"),drop=FALSE])
+}
 write_summary(list(n=N, profiles=4L, family_items=c(4L,36L), covariates=c("age","sex"),
   test="Student-clustered HC1 Wald; p is unadjusted, p_bh is adjusted within seven main paths or seven interactions.", source="supplement_models.json, four_moderated",
   tests=primary$tests, estimates=estimates), "Figure2_data.json")

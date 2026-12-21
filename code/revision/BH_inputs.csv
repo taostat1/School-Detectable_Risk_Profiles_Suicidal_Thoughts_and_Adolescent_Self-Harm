@@ -307,12 +307,12 @@ solution,family,table,row,test,p_raw,same_as,model_term
 3,main paths,S5,24,M -> Y at mean family support (b),2.8422176845111317e-25,109,coef:b
 4,interactions,S5,25,M x Z -> Y,0.0023078661035760323,122,coef:b_z
 3,interactions,S5,25,M x Z -> Y,0.0006574438965500081,122,coef:b_z
-4,six profile comparisons,T2,1,school.thoughts,0.0002285721054401375,,school.thoughts
-4,six profile comparisons,T2,2,school.self_harm,0.09499545675445958,,school.self_harm
-4,six profile comparisons,T2,3,internet.thoughts,0.0006255712458038093,,internet.thoughts
-4,six profile comparisons,T2,4,internet.self_harm,0.35028899561181404,,internet.self_harm
-4,six profile comparisons,T2,5,injury.thoughts,7.101830534151798e-06,,injury.thoughts
-4,six profile comparisons,T2,6,injury.self_harm,1.194505192685371e-08,,injury.self_harm
+4,six profile comparisons,T2,1,school.thoughts,0.000228572105440137,,school.thoughts
+4,six profile comparisons,T2,2,school.self_harm,0.0949954567544595,,school.self_harm
+4,six profile comparisons,T2,3,internet.thoughts,0.000341654821647997,,internet.thoughts
+4,six profile comparisons,T2,4,internet.self_harm,0.350288995611814,,internet.self_harm
+4,six profile comparisons,T2,5,injury.thoughts,6.81587934761288e-08,,injury.thoughts
+4,six profile comparisons,T2,6,injury.self_harm,7.21270722672758e-11,,injury.self_harm
 0,sex comparisons,T1,1,Thoughts/preparation,0.040743642457681646,,thoughts
 0,sex comparisons,T1,2,Self-harm,0.03249658371926084,,self_harm
 0,sex comparisons,T1,3,Both,0.21324989437852634,,both

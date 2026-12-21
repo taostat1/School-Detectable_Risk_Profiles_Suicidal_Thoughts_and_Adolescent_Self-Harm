@@ -30,32 +30,56 @@ NUMBERS = ("One", "Two", "Three")
 
 
 def panel_c(estimates, destination):
-    """Plot the STEP5 sum of the three relative indirect contrasts per domain."""
+    """Plot each domain sum with its pointwise bias-corrected bootstrap interval."""
     plt.rcParams.update({"font.family": "Arial", "font.size": 9, "pdf.fonttype": 42,
                          "axes.linewidth": 0.8, "axes.spines.top": False,
                          "axes.spines.right": False, "xtick.major.width": 0.8,
                          "ytick.major.width": 0.8})
     fig, ax = plt.subplots(figsize=(3.80, 3.26))
-    fig.subplots_adjust(left=0.158, right=0.983, bottom=0.218, top=0.978)
+    fig.subplots_adjust(left=0.185, right=0.986, bottom=0.213, top=0.837)
     observed = [0.0]
     for i, ((domain, title, codes), (marker, line, face)) in enumerate(zip(DOMAINS, STYLES), 1):
-        series = [math.fsum(estimates[f"ind_{code}_{probe}"]["est"] for code in codes)
-                  for probe in PROBES]
-        ax.plot(range(3), series, marker=marker, linestyle=line, color="black",
+        positions = [level + (i - 2) * 0.09 for level in range(len(PROBES))]
+        series, lower, upper = [], [], []
+        for probe in PROBES:
+            key = f"total_ind_{domain}_{probe}"
+            if key not in estimates:
+                raise ValueError(f"Missing bootstrap interval for the domain sum {key}")
+            band = estimates[key]
+            point, lo, hi = (band[k] for k in ("est", "lo", "hi"))
+            contrast_sum = math.fsum(estimates[f"ind_{code}_{probe}"]["est"] for code in codes)
+            if not math.isclose(point, contrast_sum, abs_tol=1e-12, rel_tol=1e-12):
+                raise ValueError(f"Domain sum does not match the three profile contrasts: {key}")
+            if not all(math.isfinite(v) for v in (point, lo, hi)) or lo > hi:
+                raise ValueError(f"Invalid bootstrap interval for {key}")
+            series.append(point)
+            lower.append(lo)
+            upper.append(hi)
+
+        # Keep the caps in physical units so adjacent intervals stay distinct at print size.
+        ax.vlines(positions, lower, upper, color="0.39", linewidth=0.72, zorder=1)
+        for ends in (lower, upper):
+            ax.plot(positions, ends, linestyle="none", marker="_", markersize=4.6,
+                    markeredgewidth=0.72, color="0.39", zorder=1)
+        ax.plot(positions, series, marker=marker, linestyle=line, color="black",
                 markerfacecolor=face, markeredgecolor="black", markeredgewidth=0.8,
-                markersize=5.0, linewidth=1.0, label=rf"$X_{i}$: {title}")
+                markersize=4.9, linewidth=1.0, zorder=3, label=rf"$X_{i}$: {title}")
         observed.extend(series)
+        observed.extend(lower)
+        observed.extend(upper)
     span = max(observed) - min(observed) or 1.0
-    ax.set_xlim(-0.40, 2.40)
-    ax.set_ylim(min(observed)-0.14*span, max(observed)+0.40*span)
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
+    ax.set_xlim(-0.32, 2.32)
+    ax.set_ylim(min(observed)-0.06*span, max(observed)+0.055*span)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
     ax.axhline(0, color="0.72", linewidth=0.65, zorder=0)
     ax.set_xticks(range(3), ["Low\n(−1 SD)", "Mid\n(mean)", "High\n(+1 SD)"])
     ax.tick_params(axis="both", labelsize=8.1, length=3, pad=2.5)
     ax.set_xlabel(r"Family support ($Z$)", fontsize=8.8, labelpad=3)
-    ax.set_ylabel("Sum of conditional indirect contrasts", fontsize=8.6, labelpad=2.4)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=False, handlelength=1.9,
-              handletextpad=0.55, borderpad=0.3, labelspacing=0.30)
+    ax.set_ylabel("Sum of conditional indirect contrasts\n(pointwise 95% BC CI)",
+                  fontsize=8.5, labelpad=2.4)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.012), borderaxespad=0,
+              fontsize=7.2, frameon=False, handlelength=1.9, handletextpad=0.55,
+              borderpad=0.12, labelspacing=0.24)
     fig.savefig(destination, bbox_inches="tight", pad_inches=0.022)
     plt.close(fig)
 

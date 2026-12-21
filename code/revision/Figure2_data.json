@@ -324,6 +324,58 @@
     },
     "ind_in4_high": {
       "est": -0.1049618598980791
+    },
+    "total_ind_injury_low": {
+      "est": 1.08432524147656,
+      "lo": 0.251731479226797,
+      "hi": 2.11026849864188
+    },
+    "total_ind_injury_mean": {
+      "est": 0.553143316309114,
+      "lo": 0.104103337055887,
+      "hi": 2.72972708652328
+    },
+    "total_ind_injury_high": {
+      "est": 0.18256662108271,
+      "lo": -0.33036397336735,
+      "hi": 3.02869814158282
+    },
+    "total_ind_school_low": {
+      "est": 1.23706042354316,
+      "lo": -0.508657393848168,
+      "hi": 2.53387854916167
+    },
+    "total_ind_school_mean": {
+      "est": 0.470376027400852,
+      "lo": -0.162737843089318,
+      "hi": 1.11652319023081
+    },
+    "total_ind_school_high": {
+      "est": -0.0285988995325252,
+      "lo": -1.05861880799205,
+      "hi": 0.623887748050414
+    },
+    "total_ind_internet_low": {
+      "est": 0.571673778333645,
+      "lo": -0.328199868592693,
+      "hi": 1.8576140604179
+    },
+    "total_ind_internet_mean": {
+      "est": 0.291294521945316,
+      "lo": -0.181958743500165,
+      "hi": 0.892174407081632
+    },
+    "total_ind_internet_high": {
+      "est": 0.0957632650693264,
+      "lo": -0.334887900034758,
+      "hi": 0.606070724265591
     }
+  },
+  "domain_sum_intervals": {
+    "table": "S5, four-profile solution, domain sums at low, mean and high family support",
+    "method": "Pointwise 95% bias-corrected bootstrap intervals. The three profile contrasts are summed within each resample.",
+    "bootstrap_unit": "student",
+    "resamples": 10000,
+    "retained_full_rank": 9929
   }
 }

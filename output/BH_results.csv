@@ -307,12 +307,12 @@
 3,"main paths","S5",24,"M -> Y at mean family support (b)",2.84221768451113e-25,109,1.98955237915778e-24,7,TRUE
 4,"interactions","S5",25,"M x Z -> Y",0.00230786610357603,122,0.00807753136251609,7,TRUE
 3,"interactions","S5",25,"M x Z -> Y",0.000657443896550008,122,0.00460210727585007,7,TRUE
-4,"six profile comparisons","T2",1,"school.thoughts",0.000228572105440137,,0.000457144210880275,6,TRUE
-4,"six profile comparisons","T2",2,"school.self_harm",0.0949954567544596,,0.113994548105351,6,FALSE
-4,"six profile comparisons","T2",3,"internet.thoughts",0.000625571245803809,,0.000938356868705714,6,TRUE
+4,"six profile comparisons","T2",1,"school.thoughts",0.000228572105440137,,0.000457144210880274,6,TRUE
+4,"six profile comparisons","T2",2,"school.self_harm",0.0949954567544595,,0.113994548105351,6,FALSE
+4,"six profile comparisons","T2",3,"internet.thoughts",0.000341654821647997,,0.000512482232471996,6,TRUE
 4,"six profile comparisons","T2",4,"internet.self_harm",0.350288995611814,,0.350288995611814,6,FALSE
-4,"six profile comparisons","T2",5,"injury.thoughts",7.1018305341518e-06,,2.13054916024554e-05,6,TRUE
-4,"six profile comparisons","T2",6,"injury.self_harm",1.19450519268537e-08,,7.16703115611223e-08,6,TRUE
+4,"six profile comparisons","T2",5,"injury.thoughts",6.81587934761288e-08,,2.04476380428386e-07,6,TRUE
+4,"six profile comparisons","T2",6,"injury.self_harm",7.21270722672758e-11,,4.32762433603655e-10,6,TRUE
 0,"sex comparisons","T1",1,"Thoughts/preparation",0.0407436424576816,,0.0611154636865225,3,FALSE
 0,"sex comparisons","T1",2,"Self-harm",0.0324965837192608,,0.0611154636865225,3,FALSE
 0,"sex comparisons","T1",3,"Both",0.213249894378526,,0.213249894378526,3,FALSE

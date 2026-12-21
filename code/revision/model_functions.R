@@ -1,10 +1,14 @@
 # Regression, student-cluster HC1 Wald tests, and bias-corrected bootstrap intervals.
 # The fitted equations share questionnaire rows and student resampling blocks.
 
-prepare_design <- function(solution, score) {
+prepare_design <- function(solution, score, reference_c1=FALSE) {
   ids <- c("s2","s1","s4","i2","i3","i4","in2","in3","in4")
   groups <- c("school","school","school","internet","internet","internet",rep("injury",3))
   lev <- c(2,1,4,2,3,4,2,3,4)
+  if (reference_c1) {
+    ids[2] <- "s3"
+    lev[2] <- 3L
+  }
   frame <- d
   if (solution == 3L) {
     frame <- t3

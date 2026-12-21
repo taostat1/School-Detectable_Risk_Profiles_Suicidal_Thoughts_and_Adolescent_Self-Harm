@@ -17,11 +17,17 @@ figure1_ancova <- function(data, questions, age_c, sex, outcomes) {
     }
     # Each domain is fitted separately for each outcome. Group predictions
     # are standardized to the same age and sex distribution in all four groups.
-    design <- model.matrix(~group+sex+age_c)
     ref <- data.frame(group=factor(1:4, levels=1:4), sex=mean(sex), age_c=0)
-    pred <- model.matrix(~group+sex+age_c, ref)
-    stopifnot(nrow(design)==508L, identical(colnames(design),colnames(pred)))
     for (outcome in names(outcomes)) {
+      vary <- domain=="injury" || (domain=="internet" && outcome=="thoughts")
+      form <- if (vary) ~group+sex+age_c+group:age_c else ~group+sex+age_c
+      design <- model.matrix(form)
+      pred <- model.matrix(form,ref)
+      stopifnot(nrow(design)==508L, identical(colnames(design),colnames(pred)))
+      # Remove only the profile terms at mean age, retaining any age interactions.
+      rss <- function(x) sum(lm.fit(x,outcomes[[outcome]])$residuals^2)
+      reduced <- design[,!colnames(design) %in% paste0("group",2:4),drop=FALSE]
+      eta <- 1 - rss(design)/rss(reduced)
       stopifnot(all(outcomes[[outcome]] %in% 1:5))
       fit <- cluster_fit(design,outcomes[[outcome]])
       test <- joint(fit, paste0("group",2:4))
@@ -30,7 +36,7 @@ figure1_ancova <- function(data, questions, age_c, sex, outcomes) {
       mean_rows[[length(mean_rows)+1L]] <- data.frame(
         domain,outcome,group=1:4,n=as.integer(table(group)),est,lower=est-ci,upper=est+ci)
       test_rows[[length(test_rows)+1L]] <- data.frame(
-        domain,outcome,chi2=unname(test["chi2"]),df=3L,p=unname(test["p"]))
+        domain,outcome,profile_age_slopes=vary,partial_eta2=eta,chi2=unname(test["chi2"]),df=3L,p=unname(test["p"]))
     }
   }
   tests <- do.call(rbind, test_rows)
