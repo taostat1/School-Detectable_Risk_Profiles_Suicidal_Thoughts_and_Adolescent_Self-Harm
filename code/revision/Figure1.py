@@ -169,9 +169,9 @@ def main():
         left, right = axes[row]
         draw_profile_line(left, profiles, domain, indicators, labels)
         draw_outcome_bar(right, profiles, domain, labels, means)
-        left.set_ylim(1, 5)
+        left.set_ylim(0, 5)
         right.set_ylim(0, max(5, means.upper.max() + 0.31))
-        left.set_yticks(range(1, 6))
+        left.set_yticks(range(0, 6))
         right.set_yticks(range(0, 6))
         for ax, letter in zip((left, right), ("ABC"[row], "DEF"[row])):
             ax.set_axisbelow(True)
