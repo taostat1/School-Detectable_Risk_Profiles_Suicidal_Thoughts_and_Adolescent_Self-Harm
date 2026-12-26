@@ -129,7 +129,7 @@ def draw_outcome_bar(ax, profiles, domain, class_labels, means):
         estimate = rows.est.to_numpy()
         lower = rows.lower.to_numpy()
         upper = rows.upper.to_numpy()
-        ax.bar(positions + (j - 0.5) * width, estimate - 1, width, bottom=1,
+        ax.bar(positions + (j - 0.5) * width, estimate, width, bottom=0,
                yerr=[estimate - lower, upper - estimate], capsize=3,
                color=bar_colors[j], edgecolor="black", linewidth=0.6,
                hatch=bar_hatches[j], label=label)
@@ -170,9 +170,10 @@ def main():
         draw_profile_line(left, profiles, domain, indicators, labels)
         draw_outcome_bar(right, profiles, domain, labels, means)
         left.set_ylim(1, 5)
-        right.set_ylim(min(1, means.lower.min()), max(5, means.upper.max() + 0.31))
+        right.set_ylim(0, max(5, means.upper.max() + 0.31))
+        left.set_yticks(range(1, 6))
+        right.set_yticks(range(0, 6))
         for ax, letter in zip((left, right), ("ABC"[row], "DEF"[row])):
-            ax.set_yticks(range(1, 6))
             ax.set_axisbelow(True)
             ax.text(-0.10, 1.34, letter, transform=ax.transAxes, fontsize=12,
                     fontweight="bold", va="bottom", ha="left")
