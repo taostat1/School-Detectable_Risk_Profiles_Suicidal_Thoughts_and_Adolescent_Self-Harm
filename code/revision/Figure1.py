@@ -1,34 +1,33 @@
 """
-Figure 1: Combined 3×2 panel (B/W journal style)
-  Left column (A, B, C): LPA profile line plots — grayscale + line style + marker
-    A = Academic disengagement, B = Internet dependency, C = Bullying victimization
-  Right column (D, E, F): Outcome bar plots — age- and sex-adjusted means with clustered pointwise 95% CIs
-    D = Academic disengagement, E = Internet dependency, F = Bullying victimization
+Figure 1: Combined 2×3 panel (B/W journal style)
+  Top row (A, B, C): LPA profile line plots — grayscale + line style + marker
+    A = Academic disengagement, B = Internet-related impairment, C = Bullying victimization
+  Bottom row (D, E, F): Outcome bar plots — age- and sex-adjusted means with clustered pointwise 95% CIs
+    D = Academic disengagement, E = Internet-related impairment, F = Bullying victimization
 Run python Figure1.py. The aggregate inputs can be regenerated with run_models.R.
 """
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.font_manager as fm
 import numpy as np
 import pandas as pd
 
 source_dir = Path(__file__).resolve().parent
 
 # ── fonts ──
-arial_prop = fm.FontProperties(family='arial')
 plt.rcParams.update({
     "font.family": "arial",
     "font.size": 9,
-    "axes.labelsize": 9,
+    "axes.labelsize": 11.5,
     "axes.titlesize": 9,
     "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
+    "ytick.labelsize": 8.5,
     "axes.unicode_minus": False,
     "pdf.fonttype": 42,
 })
@@ -43,19 +42,19 @@ bullying_labels = ["Low Exposure", "Verbal Victimization",
 
 # ── indicator labels (English) ──
 school_indicators = {
-    "我不喜欢上学":                    "School Dislike",
-    "我觉得学习很累很烦":              "Study Exhaustion",
-    "我希望可以不用学习":              "Desire to Avoid Studying",
+    "我不喜欢上学":                    "School\nDislike",
+    "我觉得学习很累很烦":              "Study\nExhaustion",
+    "我希望可以不用学习":              "Desire to Avoid\nStudying",
 }
 internet_indicators = {
-    "我只要有一段时间没有上网、看手机，就会莫名地情绪低落": "Low Mood When Offline",
-    "长时间网游，使我的身体健康状况越来越不如以前了":     "Health Impairment",
-    "由于上网使我与周围其他人的关系没以前好了，但我无法减少上网时间": "Interpersonal/Control\nImpairment",
+    "我只要有一段时间没有上网、看手机，就会莫名地情绪低落": "Low Mood\nWhen Offline",
+    "长时间网游，使我的身体健康状况越来越不如以前了":     "Health\nImpairment",
+    "由于上网使我与周围其他人的关系没以前好了，但我无法减少上网时间": "Interpersonal/\nControl Impairment",
 }
 bullying_indicators = {
-    "别人给我起难听的外号，骂我，或取笑、讽刺我":       "Verbal Victimization",
-    "别人强迫向我要钱，或者拿走、损坏我的东西":          "Property Victimization",
-    "某些同学采用打、踢、推、撞等方式欺负我":            "Physical Victimization",
+    "别人给我起难听的外号，骂我，或取笑、讽刺我":       "Verbal\nVictimization",
+    "别人强迫向我要钱，或者拿走、损坏我的东西":          "Property\nVictimization",
+    "某些同学采用打、踢、推、撞等方式欺负我":            "Physical\nVictimization",
 }
 
 outcome_labels = {
@@ -90,24 +89,17 @@ def draw_profile_line(ax, profiles, domain, indicator_map, class_labels):
             linewidth=1.6, marker=markers[i], markersize=4, clip_on=False)
         lines.append(line)
 
-    ax.set_ylabel("Indicator Mean", fontproperties=arial_prop)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(True)
     ax.spines["right"].set_visible(True)
 
-    # legend: above the plotting area, no overlap with axes frame
-    ax.legend(lines, class_labels, loc='lower center',
-              bbox_to_anchor=(0.5, 1.025), ncol=2, fontsize=7,
-              handlelength=1.8, framealpha=0.9, borderpad=0.4)
-
-    for t in ax.get_yticklabels():
-        t.set_fontproperties(arial_prop)
-    for t in ax.get_xticklabels():
-        t.set_fontproperties(arial_prop)
-        t.set_fontsize(7.8)
-        t.set_rotation(8)
-        t.set_ha('right')
-        t.set_rotation_mode("anchor")
+    ax.set_xlim(-0.43, 2.43)
+    ax.tick_params(axis="x", labelsize=8, pad=3)
+    ax.legend(lines, class_labels, loc="lower center", ncol=2,
+              bbox_to_anchor=(0, 1.04, 1, 0), mode="expand",
+              fontsize=7.4, borderaxespad=0,
+              handlelength=1.65, handletextpad=0.4, columnspacing=0.65,
+              labelspacing=0.4, framealpha=0.9, borderpad=0.45)
 
 
 # ══════════════════════════════════════════════════════════
@@ -132,21 +124,22 @@ def draw_outcome_bar(ax, profiles, domain, class_labels, means):
         ax.bar(positions + (j - 0.5) * width, estimate, width, bottom=0,
                yerr=[estimate - lower, upper - estimate], capsize=3,
                color=bar_colors[j], edgecolor="black", linewidth=0.6,
-               hatch=bar_hatches[j], label=label)
+               hatch=bar_hatches[j], label=textwrap.fill(label, width=17, break_on_hyphens=False))
         endpoints.append(upper)
     for pos, top, count in zip(positions, np.max(endpoints, axis=0), counts):
-        ax.text(pos, top + 0.10, f"n={count}", ha="center", va="bottom", fontsize=7)
-    ax.set_xticks(positions, class_labels, ha="right", rotation=12,
-                  rotation_mode="anchor", fontsize=7.5)
-    ax.set_xlim(-0.5, 3.5)
-    ax.set_ylabel("Age- and sex-adjusted mean (95% CI)")
+        ax.text(pos, top + 0.10, f"n={count}", ha="center", va="bottom", fontsize=8)
+    # Keep the complete profile names centered under the paired bars.
+    ticks = [label.replace(" ", "\n", 1) for label in class_labels]
+    ax.set_xticks(positions, ticks, fontsize=7.5)
+    ax.set_xlim(-0.44, 3.44)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.035), ncol=2,
-              fontsize=7, framealpha=0.9, borderpad=0.4, handlelength=1.8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0, 1.04, 1, 0), mode="expand", ncol=2,
+              fontsize=8.35, borderaxespad=0, handlelength=2.1,
+              labelspacing=0.34, framealpha=0.9, borderpad=0.4)
 
 
 # ══════════════════════════════════════════════════════════
-# 3.  Build the 3×2 figure
+# 3.  Build the 2×3 figure
 # ══════════════════════════════════════════════════════════
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -162,21 +155,27 @@ def main():
     domains = (("school", school_indicators, school_labels),
                ("internet", internet_indicators, internet_labels),
                ("injury", bullying_indicators, bullying_labels))
-    fig, axes = plt.subplots(3, 2, figsize=(8.7, 10.6))
-    fig.subplots_adjust(left=0.09, right=0.985, top=0.91, bottom=0.105,
-                        hspace=0.80, wspace=0.33)
-    for row, (domain, indicators, labels) in enumerate(domains):
-        left, right = axes[row]
-        draw_profile_line(left, profiles, domain, indicators, labels)
-        draw_outcome_bar(right, profiles, domain, labels, means)
-        left.set_ylim(0, 5)
-        right.set_ylim(0, max(5, means.upper.max() + 0.31))
-        left.set_yticks(range(0, 6))
-        right.set_yticks(range(0, 6))
-        for ax, letter in zip((left, right), ("ABC"[row], "DEF"[row])):
+    # Dimensions in points keep the columns and the legends aligned.
+    panel_w, panel_h = 198, 138
+    gap_x, gap_y = 32, 63
+    fig, axes = plt.subplots(2, 3, figsize=((3 * panel_w + 2 * gap_x) / 72,
+                                           (2 * panel_h + gap_y) / 72))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0,
+                        wspace=gap_x / panel_w, hspace=gap_y / panel_h)
+    for col, (domain, indicators, labels) in enumerate(domains):
+        top, bottom = axes[:, col]
+        draw_profile_line(top, profiles, domain, indicators, labels)
+        draw_outcome_bar(bottom, profiles, domain, labels, means)
+        if col == 0:
+            top.set_ylabel("Indicator Mean", labelpad=10.5)
+            bottom.set_ylabel("Age- and sex-adjusted\nmean (95% CI)", labelpad=5)
+        for ax, letter in zip((top, bottom), ("ABC"[col], "DEF"[col])):
+            ax.set_ylim(0, 5)
+            ax.set_yticks(range(6))
             ax.set_axisbelow(True)
-            ax.text(-0.10, 1.34, letter, transform=ax.transAxes, fontsize=12,
-                    fontweight="bold", va="bottom", ha="left")
+            ax.annotate(letter, (0, 1), xycoords="axes fraction",
+                        xytext=(-15, 17), textcoords="offset points",
+                        fontsize=13, fontweight="bold", va="center", ha="center")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output, bbox_inches="tight", pad_inches=0.075)
     plt.close(fig)
