@@ -7,7 +7,7 @@ This repository contains the analysis code, figures, and supplementary tables fo
 
 [Download Figures 1 and 2 and Supplementary Tables S1–S9](output/Supplementary_Tables_and_Figures.zip)
 
-- [Figure 1](output/Figure/Figure1_combined.pdf) shows item means and adjusted outcome means at age 15.33 years with the same sex distribution across profiles. Age slopes vary across internet and bullying profiles for suicidal thoughts/preparation and across bullying profiles for self-harm. The other three comparisons use a common age slope.
+- [Figure 1](output/Figure/Figure1_combined.pdf) shows item means and adjusted outcome means at age 15.33 years with the same sex distribution across profiles. Age slopes vary across internet and bullying profiles for suicidal thoughts and preparation and across bullying profiles for self-harm. The other three comparisons use a common age slope. Age is centered at the sample mean. Partial η² compares the full model with a model that omits the profile indicators and retains any age-by-profile interactions.
 - [Figure 2](output/Figure/Figure_2.pdf) shows the pathways and their tests. [Panel C](output/Figure/figure_C_conditional_indirect.pdf) shows the sum of the three conditional indirect contrasts in each domain. Each pointwise 95% bias-corrected interval uses the sum calculated within each bootstrap sample.
 
 The [supplementary workbook](output/supplementary_materials.xlsx) contains nine tables.
@@ -58,7 +58,9 @@ Run the following command from the same folder with the authorized inputs and a 
 Rscript --vanilla sensitivity/run_sensitivity.R "/path/to/private-study" "/path/to/sensitivity-results"
 ```
 
-The [scripts](code/revision/sensitivity) fit one to five classes per domain and compare the BIC-selected and four-class solutions (S7). They reconstruct the four-profile classification probabilities, apply BCH weights and check the indirect estimates with 200,000 paired bootstrap draws (S8). The method-of-moments analysis assumes family support reliabilities of .65, .73 and .85 (S9).
+The [scripts](code/revision/sensitivity) fit one to five classes per domain and compare the BIC-selected and four-class solutions (S7). They reconstruct the four-profile classification probabilities, apply BCH weights and check the indirect estimates with 200,000 paired bootstrap draws (S8). The path models multiply the three domain-specific BCH weights. This assumes that assignment in each domain depends only on the underlying profile in that domain and that classification errors are independent given the three underlying profiles.
+
+The method-of-moments analysis assumes family support reliabilities of .65, .73 and .85 (S9). Bootstrap intervals use only resamples for which the corrected cross-product matrices in both equations were positive definite and the Cholesky decompositions succeeded.
 
 - `LCA_fit.csv`, `profile_means.csv`, `crosswalk.csv` and `classification.csv` describe model fit and assignments.
 - For the six reported comparisons, use rows with `primary = TRUE` and the `primary_bh` column in `ANCOVA.csv`. Match these rows to `ANCOVA_means.csv` by model, domain, outcome and slope.
@@ -78,7 +80,7 @@ The STEP1–STEP3 scripts in `code/` prepare the data and estimate the latent pr
 
 1. **STEP1_data_integration.R**: integrates the emotion-sonar, physical-fitness, Baoshan psychological assessment, and main psychological assessment data, and performs data cleaning (requires the restricted raw data);
 
-2. **STEP2_demographic_differences.R**: examines demographic differences in suicidal thoughts/preparation and self-harm;
+2. **STEP2_demographic_differences.R**: examines demographic differences in suicidal thoughts and preparation and self-harm;
 
 3. **STEP3_latent_profile_analysis.R**: estimates the latent profile models;
 

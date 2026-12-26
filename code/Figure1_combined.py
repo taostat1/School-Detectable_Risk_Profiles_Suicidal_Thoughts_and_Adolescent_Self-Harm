@@ -71,7 +71,7 @@ bullying_indicators = {
 }
 
 outcome_labels = {
-    "suicide": "Suicidal Thoughts/Preparation",
+    "suicide": "Suicidal Thoughts and Preparation",
     "harm":    "Self-Harm Behavior",
 }
 
